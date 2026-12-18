@@ -232,7 +232,7 @@ S.fog.far=900;S.fog.near=200;cam.far=1000;cam.updateProjectionMatrix();
 apply();
 
 // ---------- loop ----------
-const t1=window.tick;let ang=0,mt=0;
+window.__st=()=>({onFoot:onFoot,W:W,pk:pk,state:state});const t1=window.tick;let ang=0,mt=0;
 window.tick=function(dt){
   if(t1)t1(dt);
   pedStep(dt);
