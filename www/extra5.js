@@ -36,7 +36,7 @@ load('assets/facade.png',t=>{fd=t;tryFacade()});
 load('assets/facade_lit.png',t=>{fl=t;tryFacade()});
 
 const TR=['assets/music1.wav','assets/music2.wav','assets/music3.wav'];
-let mi=0,music=null,amb=null,mOn=true,started=false;
+let mi=0,music=null,amb=null,mOn=true,started=false;window.__bgm={mute:function(m){if(!music)return;if(m){music.pause()}else if(mOn){music.play().catch(function(){})}}};
 function startMedia(){
   if(started)return;started=true;
   music=new Audio(TR[0]);music.volume=0.45;
