@@ -35,7 +35,7 @@ function tryFacade(){
 load('assets/facade.png',t=>{fd=t;tryFacade()});
 load('assets/facade_lit.png',t=>{fl=t;tryFacade()});
 
-const TR=['assets/music1.wav','assets/music2.wav','assets/music3.wav'];
+const TR=['assets/songs/Malam_Pelabuhan.wav','assets/songs/Jalan_Raya.wav','assets/songs/Pagi_Kota.wav'];
 let mi=0,music=null,amb=null,mOn=true,started=false;window.__bgm={mute:function(m){if(!music)return;if(m){music.pause()}else if(mOn){music.play().catch(function(){})}}};
 function startMedia(){
   if(started)return;started=true;

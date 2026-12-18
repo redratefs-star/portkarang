@@ -38,7 +38,7 @@ hb.addEventListener('click',()=>go('home'));
 function drawHome(){
   scr.innerHTML='';
   const g=el('div','display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 14px');
-  [['\uD83C\uDFB5','Musik','music','#7a2bff'],['\uD83C\uDF10','Server','srv','#1a8f5a'],['\u2139\uFE0F','Info','info','#555a66']].forEach(a=>{
+  [['\uD83C\uDFB5','Musik','music','#7a2bff'],['\u2139\uFE0F','Info','info','#555a66']].forEach(a=>{
     const it=el('div','text-align:center;font-size:11px');
     it.appendChild(el('div','width:54px;height:54px;margin:0 auto 4px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:'+a[3],a[0]));
     it.appendChild(el('div','',a[1]));
@@ -52,18 +52,18 @@ async function loadSongs(){
   stat='Menghubungkan...';if(view==='music')drawMusic();
   try{
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);
-    const r=await fetch(base()+'/api/songs',{signal:ac.signal});
+    const r=await fetch('assets/songs/list.json',{signal:ac.signal});
     clearTimeout(to);
     songs=await r.json();
-    stat='Terhubung \u00b7 '+songs.length+' lagu';
-  }catch(e){songs=[];stat='Server tidak terhubung'}
+    stat=songs.length+' lagu di HP';
+  }catch(e){songs=[];stat='Daftar lagu tidak ditemukan'}
   if(view==='music')drawMusic();
 }
 
 function play(i){
   if(i<0||i>=songs.length)return;
   idx=i;
-  au.src=base()+'/songs/'+encodeURIComponent(songs[i].file);
+  au.src='assets/songs/'+encodeURIComponent(songs[i].file);
   au.play().catch(()=>{stat='Gagal memutar';if(view==='music')drawMusic()});
   if(window.__bgm)window.__bgm.mute(true);
   if(view==='music')drawMusic();
@@ -136,7 +136,7 @@ function drawInfo(){
   scr.innerHTML='';
   const w=el('div','padding:16px;line-height:1.6;font-size:14px');
   w.appendChild(el('div','font:bold 17px sans-serif;margin-bottom:6px','Port Karang Phone'));
-  w.appendChild(el('div','','Server: '+base()));
+  w.appendChild(el('div','','Lagu dibaca langsung dari dalam app'));
   w.appendChild(el('div','',stat));
   scr.appendChild(w);
 }
