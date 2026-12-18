@@ -1,7 +1,7 @@
 (function(){
 const L=NB*SP+40;
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
-const info=document.createElement('div');
+const info=document.createElement('div');info.id='info';
 info.style.cssText='position:fixed;right:12px;top:10px;color:#fff;font:bold 16px sans-serif;text-shadow:0 1px 3px #000;text-align:right';
 document.body.appendChild(info);
 
@@ -39,7 +39,7 @@ function newMission(){
 }
 newMission();
 
-window.tick=function(dt){
+window.__mk=mk;window.__ai=ai;window.tick=function(dt){
   for(const o of ai){
     if(o.stop>0)o.stop-=dt;
     else{
