@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Port Karang</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+function fit(){cv.width=innerWidth;cv.height=innerHeight}
+fit();addEventListener('resize',fit);
+const T=120,N=40;
+const me={x:2000,y:2000,s:6};
+let jx=0,jy=0,bx=0,by=0,touching=false;
+const keys={};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+cv.addEventListener('touchstart',e=>{const t=e.touches[0];bx=t.clientX;by=t.clientY;touching=true});
+cv.addEventListener('touchmove',e=>{
+  const t=e.touches[0],dx=t.clientX-bx,dy=t.clientY-by,d=Math.hypot(dx,dy);
+  if(d>0){const s=Math.min(1,d/80);jx=dx/d*s;jy=dy/d*s}
+});
+cv.addEventListener('touchend',()=>{jx=jy=0;touching=false});
+function loop(){
+  let kx=(keys.d?1:0)-(keys.a?1:0),ky=(keys.s?1:0)-(keys.w?1:0);
+  me.x=Math.max(0,Math.min(N*T,me.x+(jx+kx)*me.s));
+  me.y=Math.max(0,Math.min(N*T,me.y+(jy+ky)*me.s));
+  const cx=me.x-cv.width/2,cy=me.y-cv.height/2;
+  g.clearRect(0,0,cv.width,cv.height);
+  const c0=Math.max(0,Math.floor(cx/T)),r0=Math.max(0,Math.floor(cy/T));
+  const c1=Math.min(N,Math.ceil((cx+cv.width)/T)),r1=Math.min(N,Math.ceil((cy+cv.height)/T));
+  for(let r=r0;r<r1;r++)for(let k=c0;k<c1;k++){
+    g.fillStyle=(r%5==0||k%5==0)?'#444':'#3e7d3e';
+    g.fillRect(k*T-cx,r*T-cy,T-2,T-2);
+  }
+  g.fillStyle='#fc0';g.beginPath();g.arc(cv.width/2,cv.height/2,18,0,7);g.fill();
+  g.fillStyle='#fff';g.font='14px sans-serif';
+  g.fillText('Port Karang  |  Raka  x:'+(me.x|0)+' y:'+(me.y|0),10,20);
+  if(touching){g.strokeStyle='#fff8';g.beginPath();g.arc(bx,by,40,0,7);g.stroke()}
+  requestAnimationFrame(loop);
+}
+loop();
+</script></body></html>
