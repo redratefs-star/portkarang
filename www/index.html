@@ -2,41 +2,142 @@
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Port Karang</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none}canvas{display:block}</style>
-</head><body><canvas id="c"></canvas>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#87c4e8;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#joy{position:fixed;left:30px;bottom:30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
+#knob{position:absolute;left:40px;top:40px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.75)}
+#jump{position:fixed;right:40px;bottom:50px;width:100px;height:100px;border-radius:50%;background:rgba(255,80,60,.6);box-shadow:inset 0 0 0 3px rgba(255,255,255,.8);color:#fff;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center}
+#hud{position:fixed;left:12px;top:10px;color:#fff;font:bold 16px sans-serif;text-shadow:0 1px 3px #000}
+</style></head><body>
+<div id="hud">PORT KARANG<br><span id="spd">0</span> km/h</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="jump">LOMPAT</div>
+<script src="three.min.js"></script>
 <script>
-const cv=document.getElementById('c'),g=cv.getContext('2d');
-function fit(){cv.width=innerWidth;cv.height=innerHeight}
-fit();addEventListener('resize',fit);
-const T=120,N=40;
-const me={x:2000,y:2000,s:6};
-let jx=0,jy=0,bx=0,by=0,touching=false;
-const keys={};
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-cv.addEventListener('touchstart',e=>{const t=e.touches[0];bx=t.clientX;by=t.clientY;touching=true});
-cv.addEventListener('touchmove',e=>{
-  const t=e.touches[0],dx=t.clientX-bx,dy=t.clientY-by,d=Math.hypot(dx,dy);
-  if(d>0){const s=Math.min(1,d/80);jx=dx/d*s;jy=dy/d*s}
-});
-cv.addEventListener('touchend',()=>{jx=jy=0;touching=false});
-function loop(){
-  let kx=(keys.d?1:0)-(keys.a?1:0),ky=(keys.s?1:0)-(keys.w?1:0);
-  me.x=Math.max(0,Math.min(N*T,me.x+(jx+kx)*me.s));
-  me.y=Math.max(0,Math.min(N*T,me.y+(jy+ky)*me.s));
-  const cx=me.x-cv.width/2,cy=me.y-cv.height/2;
-  g.clearRect(0,0,cv.width,cv.height);
-  const c0=Math.max(0,Math.floor(cx/T)),r0=Math.max(0,Math.floor(cy/T));
-  const c1=Math.min(N,Math.ceil((cx+cv.width)/T)),r1=Math.min(N,Math.ceil((cy+cv.height)/T));
-  for(let r=r0;r<r1;r++)for(let k=c0;k<c1;k++){
-    g.fillStyle=(r%5==0||k%5==0)?'#444':'#3e7d3e';
-    g.fillRect(k*T-cx,r*T-cy,T-2,T-2);
+const R=new THREE.WebGLRenderer({antialias:false});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+R.setSize(innerWidth,innerHeight);
+document.body.appendChild(R.domElement);
+const S=new THREE.Scene();
+S.background=new THREE.Color(0x87c4e8);
+S.fog=new THREE.Fog(0x87c4e8,80,380);
+const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.5,500);
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+S.add(new THREE.HemisphereLight(0xffffff,0x556655,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(100,200,50);S.add(sun);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshLambertMaterial({color:0x3a3a3f}));
+ground.rotation.x=-Math.PI/2;S.add(ground);
+
+const SP=80,BS=60,NB=4,boxes=[];
+const unit=new THREE.BoxGeometry(1,1,1);
+const sideMat=new THREE.MeshLambertMaterial({color:0x9a9a9a});
+const pal=[];for(let i=0;i<8;i++)pal.push(new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(i/8,0.35,0.6)}));
+for(let i=-NB;i<=NB;i++)for(let j=-NB;j<=NB;j++){
+  const cx=i*SP,cz=j*SP;
+  const slab=new THREE.Mesh(unit,sideMat);
+  slab.scale.set(BS,0.4,BS);slab.position.set(cx,0.2,cz);S.add(slab);
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){
+    const w=26,h=8+Math.random()*37,x=cx+(a?15:-15),z=cz+(b?15:-15);
+    const m=new THREE.Mesh(unit,pal[(Math.random()*8)|0]);
+    m.scale.set(w,h,w);m.position.set(x,h/2,z);S.add(m);
+    boxes.push({x:x,z:z,r:w/2,h:h});
   }
-  g.fillStyle='#fc0';g.beginPath();g.arc(cv.width/2,cv.height/2,18,0,7);g.fill();
-  g.fillStyle='#fff';g.font='14px sans-serif';
-  g.fillText('Port Karang  |  Raka  x:'+(me.x|0)+' y:'+(me.y|0),10,20);
-  if(touching){g.strokeStyle='#fff8';g.beginPath();g.arc(bx,by,40,0,7);g.stroke()}
-  requestAnimationFrame(loop);
 }
-loop();
+
+const car=new THREE.Group();
+const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.8,4.2),new THREE.MeshLambertMaterial({color:0xd8322b}));
+body.position.y=0.8;car.add(body);
+const cab=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.7,2),new THREE.MeshLambertMaterial({color:0x222a33}));
+cab.position.set(0,1.45,-0.2);car.add(cab);
+const wm=new THREE.MeshLambertMaterial({color:0x111111});
+[[-1.05,1.4],[1.05,1.4],[-1.05,-1.4],[1.05,-1.4]].forEach(p=>{
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.35,10),wm);
+  w.rotation.z=Math.PI/2;w.position.set(p[0],0.45,p[1]);car.add(w);
+});
+car.rotation.order='YXZ';S.add(car);
+
+const c={x:40,z:40,y:0,vy:0,h:0,speed:0},CR=2.2,MAX=38,ACC=26;
+let jumpReq=false;
+
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')jumpReq=true});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+
+const joy=document.getElementById('joy'),knob=document.getElementById('knob'),jumpBtn=document.getElementById('jump');
+const jv={x:0,y:0};let jid=null;
+function jset(t){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=t.clientX-cx,dy=t.clientY-cy;const R0=50,d=Math.hypot(dx,dy);
+  if(d>R0){dx*=R0/d;dy*=R0/d}
+  knob.style.left=(40+dx)+'px';knob.style.top=(40+dy)+'px';
+  jv.x=dx/R0;jv.y=-dy/R0;
+}
+function jreset(){jid=null;knob.style.left='40px';knob.style.top='40px';jv.x=jv.y=0}
+function inR(t,el,pad){const r=el.getBoundingClientRect();
+  return t.clientX>r.left-pad&&t.clientX<r.right+pad&&t.clientY>r.top-pad&&t.clientY<r.bottom+pad}
+document.addEventListener('touchstart',e=>{e.preventDefault();
+  for(const t of e.changedTouches){
+    if(jid===null&&inR(t,joy,30)){jid=t.identifier;jset(t)}
+    else if(inR(t,jumpBtn,20))jumpReq=true;
+  }},{passive:false});
+document.addEventListener('touchmove',e=>{e.preventDefault();
+  for(const t of e.changedTouches)if(t.identifier===jid)jset(t)},{passive:false});
+function tend(e){for(const t of e.changedTouches)if(t.identifier===jid)jreset()}
+document.addEventListener('touchend',tend);
+document.addEventListener('touchcancel',tend);
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function collide(){
+  for(const b of boxes){
+    if(c.y>b.h)continue;
+    const dx=c.x-b.x,dz=c.z-b.z;
+    const qx=clamp(dx,-b.r,b.r),qz=clamp(dz,-b.r,b.r);
+    const ex=dx-qx,ez=dz-qz,d2=ex*ex+ez*ez;
+    if(d2<CR*CR){
+      const d=Math.sqrt(d2);
+      if(d<0.0001){
+        const px=b.r-Math.abs(dx),pz=b.r-Math.abs(dz);
+        if(px<pz)c.x+=Math.sign(dx||1)*(px+CR);else c.z+=Math.sign(dz||1)*(pz+CR);
+      }else{const p=CR-d;c.x+=ex/d*p;c.z+=ez/d*p}
+      c.speed*=0.5;
+    }
+  }
+}
+
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  const thr=clamp(jv.y+(keys.w?1:0)-(keys.s?1:0),-1,1);
+  const str=clamp(jv.x+(keys.d?1:0)-(keys.a?1:0),-1,1);
+  if(thr>0.05)c.speed+=thr*ACC*dt;
+  else if(thr<-0.05)c.speed+=thr*ACC*1.2*dt;
+  else c.speed-=Math.sign(c.speed)*Math.min(Math.abs(c.speed),10*dt);
+  c.speed=clamp(c.speed,-MAX*0.4,MAX);
+  c.h-=str*1.8*clamp(c.speed/10,-1,1)*dt;
+  c.x+=Math.sin(c.h)*c.speed*dt;
+  c.z+=Math.cos(c.h)*c.speed*dt;
+  if(jumpReq&&c.y<=0.001)c.vy=11;
+  jumpReq=false;
+  c.vy-=30*dt;c.y+=c.vy*dt;
+  if(c.y<0){c.y=0;c.vy=0}
+  collide();
+  const L=NB*SP+40;
+  c.x=clamp(c.x,-L,L);c.z=clamp(c.z,-L,L);
+  car.position.set(c.x,c.y,c.z);
+  car.rotation.y=c.h;
+  car.rotation.x=-c.vy*0.02;
+  const fx=Math.sin(c.h),fz=Math.cos(c.h);
+  const k=1-Math.pow(0.001,dt);
+  cam.position.x+=(c.x-fx*11-cam.position.x)*k;
+  cam.position.z+=(c.z-fz*11-cam.position.z)*k;
+  cam.position.y+=(5.5+c.y*0.5-cam.position.y)*k;
+  cam.lookAt(c.x+fx*8,1.5+c.y*0.5,c.z+fz*8);
+  document.getElementById('spd').textContent=Math.round(Math.abs(c.speed)*3.6);
+  R.render(S,cam);
+  requestAnimationFrame(frame);
+}
+cam.position.set(c.x,6,c.z-11);
+requestAnimationFrame(frame);
 </script></body></html>
