@@ -135,9 +135,9 @@ function frame(t){
   cam.position.y+=(5.5+c.y*0.5-cam.position.y)*k;
   cam.lookAt(c.x+fx*8,1.5+c.y*0.5,c.z+fz*8);
   document.getElementById('spd').textContent=Math.round(Math.abs(c.speed)*3.6);
-  R.render(S,cam);
+  if(window.tick)window.tick(dt);R.render(S,cam);
   requestAnimationFrame(frame);
 }
 cam.position.set(c.x,6,c.z-11);
 requestAnimationFrame(frame);
-</script></body></html>
+</script><script src="extra.js"></script></body></html>
