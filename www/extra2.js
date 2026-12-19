@@ -78,9 +78,9 @@ walker.visible=false;S.add(walker);
 // ---------- jalan kaki ----------
 function walk(dt,jr){
   const sx=cl(jv.x+(keys.d?1:0)-(keys.a?1:0),-1,1),sy=cl(jv.y+(keys.w?1:0)-(keys.s?1:0),-1,1);
-  W.h-=sx*2.6*dt;
-  const sp=(sy>0?7:3.5)*sy;
-  W.x+=Math.sin(W.h)*sp*dt;W.z+=Math.cos(W.h)*sp*dt;
+  if(!window.__walkMove)W.h-=sx*2.6*dt;
+  const sp=window.__walkMove?(window.__walkMove(W,sx,sy,dt)*7):((sy>0?7:3.5)*sy);
+  if(window.__walkMove&&window.__walkVec){W.x+=window.__walkVec[0]*sp*dt;W.z+=window.__walkVec[1]*sp*dt}else{W.x+=Math.sin(W.h)*sp*dt;W.z+=Math.cos(W.h)*sp*dt}
   if(jr&&W.y<=0.001)W.vy=7.5;
   W.vy-=24*dt;W.y+=W.vy*dt;if(W.y<0){W.y=0;W.vy=0}
   const WR=0.7;
@@ -99,8 +99,8 @@ function walk(dt,jr){
   }
   const LB=window.__inside?99999:L-2;if(!window.__inside&&window.__clampWalk){window.__clampWalk(W)}else{W.x=cl(W.x,-LB,LB);W.z=cl(W.z,-LB,LB)}
   walker.position.set(W.x,W.y,W.z);walker.rotation.y=W.h;
-  const k=1-Math.pow(0.001,dt),sn=Math.sin(W.h),cs=Math.cos(W.h);
-  cp.x+=(W.x-sn*6-cp.x)*k;cp.y+=(3.2+W.y*0.5-cp.y)*k;cp.z+=(W.z-cs*6-cp.z)*k;
+  const k=1-Math.pow(0.001,dt),cyw=(window.__camYaw!==undefined?window.__camYaw:W.h),sn=Math.sin(cyw),cs=Math.cos(cyw);
+  cp.x+=(W.x-sn*6-cp.x)*k;cp.y+=(3.2+(window.__camPitch||0)+W.y*0.5-cp.y)*k;cp.z+=(W.z-cs*6-cp.z)*k;
   cam.position.copy(cp);
   cam.lookAt(W.x+sn*4,1.4+W.y*0.5,W.z+cs*4);
 }
@@ -136,7 +136,7 @@ tap(mm,()=>{
 function drawMap(){
   const g=mm.getContext('2d'),Wd=mm.width;
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#2a6fb0';g.fillRect(0,0,Wd,Wd);
-  const px=onFoot?W.x:c.x,pz=onFoot?W.z:c.z,h=onFoot?W.h:c.h;
+  const px=onFoot?W.x:c.x,pz=onFoot?W.z:c.z,h=onFoot?(window.__camYaw!==undefined?window.__camYaw:W.h):c.h;
   let s;
   if(big){const WB=window.__WB||(L+30);s=Wd/(2*WB);g.setTransform(s,0,0,s,WB*s,WB*s)}
   else{

@@ -373,7 +373,7 @@ function enter(st,d){
   cur=ROOMS[d.type];inside=true;window.__inside=true;
   ret={x:d.rx,z:d.rz,h:d.rh};
   cur.g.visible=true;
-  st.W.x=cur.cx;st.W.z=cur.cz+cur.d/2-2.4;st.W.h=Math.PI;st.W.y=0;st.W.vy=0;
+  st.W.x=cur.cx;st.W.z=cur.cz+cur.d/2-2.4;st.W.h=Math.PI;st.W.y=0;st.W.vy=0;window.__camYaw=Math.PI;
   rl.position.set(cur.cx,3.4,cur.cz);rl.intensity=1.5;
   nearDoor=null;
 }
@@ -381,7 +381,7 @@ function leave(st){
   inside=false;window.__inside=false;
   if(cur)cur.g.visible=false;
   rl.intensity=0;
-  st.W.x=ret.x;st.W.z=ret.z;st.W.h=ret.h;st.W.y=0;
+  st.W.x=ret.x;st.W.z=ret.z;st.W.h=ret.h;st.W.y=0;window.__camYaw=ret.h;
   st.cp.set(ret.x-Math.sin(ret.h)*6,3.2,ret.z-Math.cos(ret.h)*6);
   cam.position.copy(st.cp);
   const eb=document.getElementById('enter');if(eb)eb.style.visibility='visible';
@@ -426,7 +426,7 @@ window.tick=function(dt){
       }
       W.x=R.cx+x;W.z=R.cz+z;
       if(walker)walker.position.set(W.x,W.y,W.z);
-      const sn=Math.sin(W.h),cs=Math.cos(W.h);
+      const cyw=(window.__camYaw!==undefined?window.__camYaw:W.h),sn=Math.sin(cyw),cs=Math.cos(cyw);
       const tx=cl(x-sn*3.4,-(R.w/2-0.5),R.w/2-0.5),tz=cl(z-cs*3.4,-(R.d/2-0.5),R.d/2-0.5);
       cam.position.set(R.cx+tx,2.3+W.y*0.4,R.cz+tz);
       cam.lookAt(W.x+sn*2,1.2+W.y*0.4,W.z+cs*2);
