@@ -31,10 +31,10 @@ for(let n=0;n<14;n++){
 const mk=new THREE.Mesh(new THREE.CylinderGeometry(4,4,40,16,1,true),
   new THREE.MeshBasicMaterial({color:0xffdd00,transparent:true,opacity:0.45,side:THREE.DoubleSide,fog:false}));
 S.add(mk);
-let money=0,t0=performance.now();
+let money=0,t0=performance.now();window.__addMoney=function(v){money+=v};
 function newMission(){
   let x,z;
-  do{x=ri(-NB,NB-1)*SP+40;z=ri(-NB,NB-1)*SP+40}while(Math.hypot(x-c.x,z-c.z)<120);
+  do{if(window.__pickMission){const q=window.__pickMission();x=q[0];z=q[1]}else{x=ri(-NB,NB-1)*SP+40;z=ri(-NB,NB-1)*SP+40}}while(Math.hypot(x-c.x,z-c.z)<120);
   mk.position.set(x,20,z);t0=performance.now();
 }
 newMission();

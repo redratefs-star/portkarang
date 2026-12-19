@@ -97,7 +97,7 @@ function walk(dt,jr){
     const dx=W.x-pk.x,dz=W.z-pk.z,d=Math.hypot(dx,dz),m=2.6;
     if(d<m&&d>1e-4){W.x=pk.x+dx/d*m;W.z=pk.z+dz/d*m}
   }
-  const LB=window.__inside?99999:L-2;W.x=cl(W.x,-LB,LB);W.z=cl(W.z,-LB,LB);
+  const LB=window.__inside?99999:L-2;if(!window.__inside&&window.__clampWalk){window.__clampWalk(W)}else{W.x=cl(W.x,-LB,LB);W.z=cl(W.z,-LB,LB)}
   walker.position.set(W.x,W.y,W.z);walker.rotation.y=W.h;
   const k=1-Math.pow(0.001,dt),sn=Math.sin(W.h),cs=Math.cos(W.h);
   cp.x+=(W.x-sn*6-cp.x)*k;cp.y+=(3.2+W.y*0.5-cp.y)*k;cp.z+=(W.z-cs*6-cp.z)*k;
@@ -138,7 +138,7 @@ function drawMap(){
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#2a6fb0';g.fillRect(0,0,Wd,Wd);
   const px=onFoot?W.x:c.x,pz=onFoot?W.z:c.z,h=onFoot?W.h:c.h;
   let s;
-  if(big){s=Wd/(2*(L+30));g.setTransform(s,0,0,s,(L+30)*s,(L+30)*s)}
+  if(big){const WB=window.__WB||(L+30);s=Wd/(2*WB);g.setTransform(s,0,0,s,WB*s,WB*s)}
   else{
     s=Wd/280;const cs=Math.cos(h),sn=Math.sin(h);
     g.setTransform(-cs*s,-sn*s,sn*s,-cs*s,Wd/2,Wd/2);g.translate(-px,-pz);
@@ -146,14 +146,14 @@ function drawMap(){
   g.fillStyle='#3a3a3f';g.fillRect(-L,-L,2*L,2*L);
   g.fillStyle='#8f8f8f';
   for(let i=-NB;i<=NB;i++)for(let j=-NB;j<=NB;j++)g.fillRect(i*SP-30,j*SP-30,60,60);
-  const mk=window.__mk;
-  if(mk){g.fillStyle='#ffdd00';g.beginPath();g.arc(mk.position.x,mk.position.z,big?14:10,0,7);g.fill()}
+  if(window.__mapExtra)window.__mapExtra(g,big);const mk=window.__mk;
+  if(mk){g.fillStyle='#ffdd00';g.beginPath();g.arc(mk.position.x,mk.position.z,big?60:10,0,7);g.fill()}
   g.fillStyle='#ff4040';
-  for(const o of (window.__ai||[]))if(o.g.visible)g.fillRect(o.g.position.x-4,o.g.position.z-4,8,8);
+  
   g.setTransform(1,0,0,1,0,0);
   g.fillStyle='#ffffff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();
   if(big){
-    const bx=(px+L+30)*s,bz=(pz+L+30)*s,fx=Math.sin(h),fz=Math.cos(h);
+    const WB2=window.__WB||(L+30),bx=(px+WB2)*s,bz=(pz+WB2)*s,fx=Math.sin(h),fz=Math.cos(h);
     g.moveTo(bx+fx*10,bz+fz*10);
     g.lineTo(bx-fx*6+fz*6,bz-fz*6-fx*6);
     g.lineTo(bx-fx*6-fz*6,bz-fz*6+fx*6);
@@ -192,7 +192,7 @@ function apply(){
 const ov=document.createElement('div');
 ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.25));font-family:sans-serif;color:#fff';
 ov.addEventListener('touchstart',e=>e.stopPropagation());
-ov.innerHTML='<div style="font:900 38px sans-serif;letter-spacing:4px;text-shadow:0 3px 8px #000">PORT KARANG</div><div style="margin:4px 0 18px;opacity:.85">Kota kita sendiri</div>';
+ov.innerHTML='<div style="font:900 38px sans-serif;letter-spacing:4px;text-shadow:0 3px 8px #000">PORT GAME</div><div style="margin:4px 0 18px;opacity:.85">Empat dunia, satu petualangan</div>';
 function mkBtn(txt,fn){
   const b=document.createElement('div');
   b.style.cssText='min-width:200px;text-align:center;padding:12px 20px;margin:6px;border-radius:12px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7);font:bold 18px sans-serif';

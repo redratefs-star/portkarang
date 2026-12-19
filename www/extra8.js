@@ -17,7 +17,7 @@ function tagTex(name){
 }
 function makeTag(name){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex(name),transparent:true}));
-  s.scale.set(4,1,1);return s;
+  s.scale.set(4,1,1);s.visible=false;return s;
 }
 function mkRemote(p){
   const o={id:p.id,t:null,init:false,cx:0,cz:0,cy:0,ch:0,wx:0,wz:0,wy:0,wh:0,ph:0,lwx:0,lwz:0};

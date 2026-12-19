@@ -14,7 +14,7 @@ function fmt(s){if(!isFinite(s))return '0:00';const m=Math.floor(s/60),x=Math.fl
 const FR=el('div','position:fixed;right:64px;top:3vh;height:94vh;width:47vh;max-width:300px;z-index:40;display:none;flex-direction:column;background:#0c0f14;border-radius:26px;box-shadow:0 0 0 4px #2a2f38,0 8px 30px rgba(0,0,0,.6);overflow:hidden;font-family:sans-serif;color:#fff');
 ['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>FR.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
 const hdr=el('div','display:flex;justify-content:space-between;padding:10px 18px 4px;font:bold 12px sans-serif');
-const clk=el('span','',''),ttl=el('span','opacity:.7','Port Karang');
+const clk=el('span','',''),ttl=el('span','opacity:.7','Port Game');
 hdr.appendChild(clk);hdr.appendChild(ttl);FR.appendChild(hdr);
 const scr=el('div','flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch');FR.appendChild(scr);
 const hb=el('div','height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#12161d','\u2302');
@@ -28,17 +28,17 @@ const au=new Audio();au.preload='none';
 let npT=null,pf=null,ptxt=null,ppB=null;
 const BTN='margin-top:10px;padding:10px;text-align:center;border-radius:10px;background:#2b4cff;font:bold 14px sans-serif';
 
-function go(v){view=v;ttl.textContent={home:'Port Karang',music:'Musik',srv:'Server',info:'Info'}[v];draw()}
+function go(v){view=v;ttl.textContent={home:'Port Game',music:'Musik',srv:'Server',info:'Info',misi:'Misi'}[v];draw()}
 function draw(){
   if(view==='home')drawHome();else if(view==='music')drawMusic();
-  else if(view==='srv')drawSrv();else drawInfo();
+  else if(view==='srv')drawSrv();else if(view==='misi'&&window.__drawMisi)window.__drawMisi(scr);else drawInfo();
 }
 hb.addEventListener('click',()=>go('home'));
 
 function drawHome(){
   scr.innerHTML='';
   const g=el('div','display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 14px');
-  [['\uD83C\uDFB5','Musik','music','#7a2bff'],['\u2139\uFE0F','Info','info','#555a66']].forEach(a=>{
+  [['\uD83C\uDFB5','Musik','music','#7a2bff'],['\uD83D\uDCCD','Misi','misi','#b8741a'],['\u2139\uFE0F','Info','info','#555a66']].forEach(a=>{
     const it=el('div','text-align:center;font-size:11px');
     it.appendChild(el('div','width:54px;height:54px;margin:0 auto 4px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:'+a[3],a[0]));
     it.appendChild(el('div','',a[1]));
@@ -135,7 +135,7 @@ function drawSrv(){
 function drawInfo(){
   scr.innerHTML='';
   const w=el('div','padding:16px;line-height:1.6;font-size:14px');
-  w.appendChild(el('div','font:bold 17px sans-serif;margin-bottom:6px','Port Karang Phone'));
+  w.appendChild(el('div','font:bold 17px sans-serif;margin-bottom:6px','Port Game Phone'));
   w.appendChild(el('div','','Lagu dibaca langsung dari dalam app'));
   w.appendChild(el('div','',stat));
   scr.appendChild(w);

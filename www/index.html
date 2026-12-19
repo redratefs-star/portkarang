@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Port Karang</title>
+<title>Port Game</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#87c4e8;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
@@ -10,7 +10,7 @@ canvas{display:block}
 #jump{position:fixed;right:40px;bottom:50px;width:100px;height:100px;border-radius:50%;background:rgba(255,80,60,.6);box-shadow:inset 0 0 0 3px rgba(255,255,255,.8);color:#fff;font:bold 16px sans-serif;display:flex;align-items:center;justify-content:center}
 #hud{position:fixed;left:12px;top:10px;color:#fff;font:bold 16px sans-serif;text-shadow:0 1px 3px #000}
 </style></head><body>
-<div id="hud">PORT KARANG<br><span id="spd">0</span> km/h</div>
+<div id="hud">PORT GAME<br><span id="spd">0</span> km/h</div>
 <div id="joy"><div id="knob"></div></div>
 <div id="jump">LOMPAT</div>
 <script src="three.min.js"></script>
@@ -124,7 +124,7 @@ function frame(t){
   if(c.y<0){c.y=0;c.vy=0}
   collide();
   const L=NB*SP+40;
-  c.x=clamp(c.x,-L,L);c.z=clamp(c.z,-L,L);
+  if(window.__clampCar){window.__clampCar(c)}else{c.x=clamp(c.x,-L,L);c.z=clamp(c.z,-L,L)}
   car.position.set(c.x,c.y,c.z);
   car.rotation.y=c.h;
   car.rotation.x=-c.vy*0.02;
@@ -140,4 +140,4 @@ function frame(t){
 }
 cam.position.set(c.x,6,c.z-11);
 requestAnimationFrame(frame);
-</script><script src="extra.js"></script><script src="extra2.js"></script><script src="extra3.js"></script><script src="extra4.js"></script><script src="extra5.js"></script><script src="extra6.js"></script><script src="extra7.js"></script><script src="extra8.js"></script></body></html>
+</script><script src="extra.js"></script><script src="extra2.js"></script><script src="extra3.js"></script><script src="extra4.js"></script><script src="extra5.js"></script><script src="extra6.js"></script><script src="extra7.js"></script><script src="extra8.js"></script><script src="extra9.js"></script></body></html>

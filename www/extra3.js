@@ -120,7 +120,7 @@ function mkPolice(){
   g.visible=false;S.add(g);
   return {g:g,rm:rm,bm:bm,x:0,z:0,h:0,sp:0,on:false,stuck:0,bust:0};
 }
-const pol=[];for(let n=0;n<4;n++)pol.push(mkPolice());
+const pol=[];for(let n=0;n<6;n++)pol.push(mkPolice());
 function rcOf(v){return cl(Math.round((v-40)/SP),-NB,NB-1)*SP+40}
 function spawnPolice(p,px,pz){
   const d=70+Math.random()*50,sg=Math.random()<0.5?-1:1;
@@ -179,11 +179,11 @@ window.tick=function(dt){
   if(!st.onFoot&&hitCd<=0&&c.y<1.8&&Math.abs(c.speed)>8){
     for(const o of (window.__ai||[])){
       if(!o.g.visible)continue;
-      if(Math.hypot(o.g.position.x-c.x,o.g.position.z-c.z)<4.6){heat=Math.min(100,heat+30);hitCd=1.5;break}
+      if(Math.hypot(o.g.position.x-c.x,o.g.position.z-c.z)<4.6){heat=Math.min(100,heat+20);hitCd=1.5;break}
     }
   }
-  star=heat>=75?3:heat>=40?2:heat>0?1:0;
-  const want=star>0?Math.min(4,star+1):0;
+  star=heat>=95?5:heat>=75?4:heat>=55?3:heat>=35?2:heat>0?1:0;
+  const want=star>0?Math.min(6,star+1):0;
   fl+=dt;if(fl>0.25){fl=0;flip=!flip}
   let md=1e9,busted=false;
   pol.forEach((p,n)=>{
@@ -209,8 +209,8 @@ window.tick=function(dt){
     if(heat<0)heat=0;
   }
   if(msgT>0){msgT-=dt;msg.style.visibility='visible'}else msg.style.visibility='hidden';
-  const dn=NAMES[district(Math.round(px/SP),Math.round(pz/SP))];
-  wd.innerHTML='<span style="color:'+(star?'#ff4040':'#ccc')+'">'+'\u2605'.repeat(star)+'\u2606'.repeat(3-star)+'</span><br>'+pad(Math.floor(hour))+':'+pad(Math.floor((hour%1)*60))+' \u00b7 '+dn;
+  const dn=(window.__mapName&&window.__mapName(px,pz))||NAMES[district(Math.round(px/SP),Math.round(pz/SP))];
+  wd.innerHTML='<span style="color:'+(star?'#ff4040':'#ccc')+'">'+'\u2605'.repeat(star)+'\u2606'.repeat(5-star)+'</span><br>'+pad(Math.floor(hour))+':'+pad(Math.floor((hour%1)*60))+' \u00b7 '+dn;
   audioStep(st,true);
 };
 })();
