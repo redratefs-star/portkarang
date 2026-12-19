@@ -76,7 +76,7 @@ function updRemote(o,dt){
 }
 
 // ---------- koneksi ----------
-let ws=null,myId=0,online=0,names=[],remote={},connTimer=0;
+let ws=null,myId=0,online=0,names=[],remote={},connTimer=0;window.__mpSend=function(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};window.__mpOn=function(){return !!(ws&&ws.readyState===1)};
 let statusEl=null,listEl=null;
 function setStatus(s){if(statusEl)statusEl.textContent=s}
 function refreshList(){if(listEl)listEl.textContent=names.length?'Pemain: '+names.join(', '):''}
@@ -100,7 +100,7 @@ function connect(url,name){
   me.onopen=()=>{clearTimeout(connTimer);me.send(JSON.stringify({t:'j',n:name}));setStatus('Terhubung')};
   me.onmessage=e=>{
     let d;try{d=JSON.parse(e.data)}catch(x){return}
-    if(d.t==='hi'){myId=d.id}
+    if(d.t==='hi'){myId=d.id}else if(d.t==='c'){if(window.__chatIn)window.__chatIn(d.n,d.m)}
     else if(d.t==='w'){
       online=d.p.length;
       const seen={};

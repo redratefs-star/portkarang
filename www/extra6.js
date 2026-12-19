@@ -28,17 +28,17 @@ const au=new Audio();au.preload='none';
 let npT=null,pf=null,ptxt=null,ppB=null;
 const BTN='margin-top:10px;padding:10px;text-align:center;border-radius:10px;background:#2b4cff;font:bold 14px sans-serif';
 
-function go(v){view=v;ttl.textContent={home:'Port Game',music:'Musik',srv:'Server',info:'Info',misi:'Misi'}[v];draw()}
+function go(v){view=v;ttl.textContent={home:'Port Game',music:'Musik',srv:'Server',info:'Info',misi:'Misi',garasi:'Garasi',balap:'Balap'}[v];draw()}
 function draw(){
   if(view==='home')drawHome();else if(view==='music')drawMusic();
-  else if(view==='srv')drawSrv();else if(view==='misi'&&window.__drawMisi)window.__drawMisi(scr);else drawInfo();
+  else if(view==='srv')drawSrv();else if(view==='misi'&&window.__drawMisi)window.__drawMisi(scr);else if(view==='garasi'&&window.__drawGarasi)window.__drawGarasi(scr);else if(view==='balap'&&window.__drawBalap)window.__drawBalap(scr);else drawInfo();
 }
 hb.addEventListener('click',()=>go('home'));
 
 function drawHome(){
   scr.innerHTML='';
   const g=el('div','display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 14px');
-  [['\uD83C\uDFB5','Musik','music','#7a2bff'],['\uD83D\uDCCD','Misi','misi','#b8741a'],['\u2139\uFE0F','Info','info','#555a66']].forEach(a=>{
+  [['\uD83C\uDFB5','Musik','music','#7a2bff'],['\uD83D\uDCCD','Misi','misi','#b8741a'],['\uD83D\uDE97','Garasi','garasi','#1a8f5a'],['\uD83C\uDFC1','Balap','balap','#c0392b'],['\u2139\uFE0F','Info','info','#555a66']].forEach(a=>{
     const it=el('div','text-align:center;font-size:11px');
     it.appendChild(el('div','width:54px;height:54px;margin:0 auto 4px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:'+a[3],a[0]));
     it.appendChild(el('div','',a[1]));

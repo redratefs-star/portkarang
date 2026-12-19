@@ -58,7 +58,7 @@ const wm=new THREE.MeshLambertMaterial({color:0x111111});
 });
 car.rotation.order='YXZ';S.add(car);
 
-const c={x:40,z:40,y:0,vy:0,h:0,speed:0},CR=2.2,MAX=38,ACC=26;
+const c={x:40,z:40,y:0,vy:0,h:0,speed:0},CR=2.2;let MAX=38,ACC=26;window.__setVeh=function(m,a){MAX=m;ACC=a};
 let jumpReq=false;
 
 const keys={};
@@ -115,7 +115,7 @@ function frame(t){
   else if(thr<-0.05)c.speed+=thr*ACC*1.2*dt;
   else c.speed-=Math.sign(c.speed)*Math.min(Math.abs(c.speed),10*dt);
   c.speed=clamp(c.speed,-MAX*0.4,MAX);
-  c.h-=str*1.8*clamp(c.speed/10,-1,1)*dt;
+  c.h-=str*(window.__turn||1.8)*clamp(c.speed/10,-1,1)*dt;
   c.x+=Math.sin(c.h)*c.speed*dt;
   c.z+=Math.cos(c.h)*c.speed*dt;
   if(jumpReq&&c.y<=0.001)c.vy=11;
@@ -140,4 +140,4 @@ function frame(t){
 }
 cam.position.set(c.x,6,c.z-11);
 requestAnimationFrame(frame);
-</script><script src="extra.js"></script><script src="extra2.js"></script><script src="extra3.js"></script><script src="extra4.js"></script><script src="extra5.js"></script><script src="extra6.js"></script><script src="extra7.js"></script><script src="extra8.js"></script><script src="extra9.js"></script></body></html>
+</script><script src="extra.js"></script><script src="extra2.js"></script><script src="extra3.js"></script><script src="extra4.js"></script><script src="extra5.js"></script><script src="extra6.js"></script><script src="extra7.js"></script><script src="extra8.js"></script><script src="extra9.js"></script><script src="extra10.js"></script></body></html>

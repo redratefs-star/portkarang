@@ -45,10 +45,10 @@ const hl=new THREE.PointLight(0xffe8a0,0,45);hl.position.set(0,2,5);car.add(hl);
 function daynight(){
   const sa=Math.sin((hour-6)/24*2*Math.PI);
   nk=cl(0.35+sa*0.75,0.08,1);
-  sky.copy(skyN).lerp(skyD,nk);
+  sky.copy(skyN).lerp(skyD,nk);if(window.__wx)sky.multiplyScalar(1-0.3*window.__wx);
   S.background.copy(sky);S.fog.color.copy(sky);
-  if(hemi)hemi.intensity=0.25+0.65*nk;
-  if(dirL)dirL.intensity=0.1+0.5*nk;
+  if(hemi)hemi.intensity=(0.25+0.65*nk)*(1-0.3*(window.__wx||0));
+  if(dirL)dirL.intensity=(0.1+0.5*nk)*(1-0.6*(window.__wx||0));
   hl.intensity=(1-nk)*1.6;
 }
 
