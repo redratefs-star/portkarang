@@ -54,16 +54,16 @@ async function loadSongs(){
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);
     const r=await fetch('assets/songs/list.json',{signal:ac.signal});
     clearTimeout(to);
-    songs=await r.json();
+    songs=await r.json();try{songs=songs.concat(await window.__imp.list())}catch(e2){}
     stat=songs.length+' lagu di HP';
-  }catch(e){songs=[];stat='Daftar lagu tidak ditemukan'}
+  }catch(e){songs=[];try{songs=await window.__imp.list()}catch(e2){}stat=songs.length?songs.length+' lagu di HP':'Daftar lagu tidak ditemukan'}
   if(view==='music')drawMusic();
 }
 
 function play(i){
   if(i<0||i>=songs.length)return;
   idx=i;
-  au.src='assets/songs/'+encodeURIComponent(songs[i].file);
+  au.src=songs[i].url||('assets/songs/'+encodeURIComponent(songs[i].file));
   au.play().catch(()=>{stat='Gagal memutar';if(view==='music')drawMusic()});
   if(window.__bgm)window.__bgm.mute(true);
   if(view==='music')drawMusic();
@@ -103,12 +103,12 @@ function drawMusic(){
   row.appendChild(b1);row.appendChild(ppB);row.appendChild(b3);
   card.appendChild(row);scr.appendChild(card);
   const rf=el('div','margin:4px 12px;padding:8px;text-align:center;border-radius:10px;background:#1d2430;font-size:13px','Segarkan daftar');
-  rf.addEventListener('click',loadSongs);scr.appendChild(rf);
+  rf.addEventListener('click',loadSongs);scr.appendChild(rf);const im=el('div','margin:4px 12px;padding:8px;text-align:center;border-radius:10px;background:#2b4cff;font-size:13px','+ Impor lagu dari HP');im.addEventListener('click',function(){window.__imp.pick(function(){loadSongs()})});scr.appendChild(im);
   songs.forEach((s,i)=>{
     const r=el('div','margin:4px 12px;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px;background:'+(i===idx?'#2a3550':'#161b24'));
     r.appendChild(el('span','overflow:hidden;text-overflow:ellipsis;white-space:nowrap',s.title));
     r.appendChild(el('span','font-size:11px;opacity:.6;margin-left:8px',(s.size/1048576).toFixed(1)+' MB'));
-    r.addEventListener('click',()=>play(i));
+    if(s.key!==undefined){const xx=el('span','margin-left:10px;padding:0 6px;opacity:.7','\u2715');xx.addEventListener('click',function(e){e.stopPropagation();window.__imp.del(s.key,function(){loadSongs()})});r.appendChild(xx)}r.addEventListener('click',()=>play(i));
     scr.appendChild(r);
   });
 }

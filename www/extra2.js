@@ -97,7 +97,7 @@ function walk(dt,jr){
     const dx=W.x-pk.x,dz=W.z-pk.z,d=Math.hypot(dx,dz),m=2.6;
     if(d<m&&d>1e-4){W.x=pk.x+dx/d*m;W.z=pk.z+dz/d*m}
   }
-  W.x=cl(W.x,-L+2,L-2);W.z=cl(W.z,-L+2,L-2);
+  const LB=window.__inside?99999:L-2;W.x=cl(W.x,-LB,LB);W.z=cl(W.z,-LB,LB);
   walker.position.set(W.x,W.y,W.z);walker.rotation.y=W.h;
   const k=1-Math.pow(0.001,dt),sn=Math.sin(W.h),cs=Math.cos(W.h);
   cp.x+=(W.x-sn*6-cp.x)*k;cp.y+=(3.2+W.y*0.5-cp.y)*k;cp.z+=(W.z-cs*6-cp.z)*k;
@@ -232,7 +232,7 @@ S.fog.far=900;S.fog.near=200;cam.far=1000;cam.updateProjectionMatrix();
 apply();
 
 // ---------- loop ----------
-window.__st=()=>({onFoot:onFoot,W:W,pk:pk,state:state});const t1=window.tick;let ang=0,mt=0;
+window.__st=()=>({onFoot:onFoot,W:W,pk:pk,state:state,cp:cp});const t1=window.tick;let ang=0,mt=0;
 window.tick=function(dt){
   if(t1)t1(dt);
   pedStep(dt);
